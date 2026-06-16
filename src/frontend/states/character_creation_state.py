@@ -47,7 +47,7 @@ class CharacterCreationState:
     
     def handle_input(self, events):
         """Processa entrada do usuário"""
-        from src.states.state_manager import GameState
+        from src.frontend.states.state_manager import GameState
         
         for event in events:
             if event.type == pygame.KEYDOWN:

@@ -76,6 +76,10 @@ class Player(Entity):
         self.is_grounded = False
         self.gravity = 0.5
         
+        # Mouse control
+        self.target_pos = None  # (x, y) world coordinates
+        self.move_speed = 200  # pixels per second
+        
         # Stats
         self.level = 1
         self.experience = 0
@@ -84,10 +88,67 @@ class Player(Entity):
         # Inventory
         self.inventory = []
         self.equipment = {}
-    
+
+    def set_target(self, pos):
+        """Set a new mouse destination for the player"""
+        self.target_pos = pos
+
+    def _move_towards_target(self, dt: float):
+        if not self.target_pos:
+            return
+        tx, ty = self.target_pos
+        dx = tx - self.x
+        dy = ty - self.y
+        distance = (dx**2 + dy**2) ** 0.5
+        if distance < 5:
+            self.target_pos = None
+            self.vx = 0
+            self.vy = 0
+            return
+        # Normalize direction
+        nx = dx / distance
+        ny = dy / distance
+        self.vx = nx * self.move_speed
+        self.vy = ny * self.move_speed
+
+    def update(self, dt: float, obstacles: list = None):
+        """Atualiza o jogador"""
+        # Apply gravity
+        self.vy += self.gravity
+        self.vy = min(self.vy, 10)  # Terminal velocity
+        
+        # Regeneration
+        self.stamina = min(self.max_stamina, self.stamina + 20 * dt)
+        self.mana = min(self.max_mana, self.mana + 5 * dt)
+        
+        # Update cooldown
+        self.attack_cooldown = max(0, self.attack_cooldown - dt)
+        
+        # Mouse movement
+        self._move_towards_target(dt)
+        
+        # Movement
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        
+        # Collision with ground
+        self.is_grounded = self.y + self.height >= 600  # Altura do chão
+        if self.is_grounded:
+            self.y = 600 - self.height
+            self.vy = 0
+        
+        # Map limits
+        self.x = max(0, min(self.x, 3200 - self.width))
+
+        # Mouse click to set destination
+
     def handle_input(self, keys, events):
-        """Processa entrada do jogador"""
+        """Processa entrada do jogador, incluindo clique do mouse"""
         self.vx = 0
+        # Mouse click to set destination
+        for event in events:
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                self.set_target(event.pos)
         
         if keys[pygame.K_a]:
             self.vx = -5
@@ -122,31 +183,7 @@ class Player(Entity):
             self.vx = 15 if self.facing_right else -15
             self.mana -= 20
     
-    def update(self, dt: float, obstacles: list = None):
-        """Atualiza o jogador"""
-        # Aplicar gravidade
-        self.vy += self.gravity
-        self.vy = min(self.vy, 10)  # Terminal velocity
-        
-        # Regenração
-        self.stamina = min(self.max_stamina, self.stamina + 20 * dt)
-        self.mana = min(self.max_mana, self.mana + 5 * dt)
-        
-        # Atualizar cooldown
-        self.attack_cooldown = max(0, self.attack_cooldown - dt)
-        
-        # Movimento
-        self.x += self.vx * dt
-        self.y += self.vy * dt
-        
-        # Verificar colisão com chão
-        self.is_grounded = self.y + self.height >= 600  # Altura do chão
-        if self.is_grounded:
-            self.y = 600 - self.height
-            self.vy = 0
-        
-        # Limites do mapa
-        self.x = max(0, min(self.x, 3200 - self.width))
+
 
 
 class Enemy(Entity):

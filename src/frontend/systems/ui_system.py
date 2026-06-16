@@ -76,7 +76,7 @@ class GameUI:
         # Instruções
         instructions = info_font.render("A/D: Move | W: Jump | SPACE: Attack | E: Dodge | ESC: Menu", 
                                        True, COLOR_WHITE)
-        instructions_rect = instructions.get_rect(bottomcenter=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 10))
+        instructions_rect = instructions.get_rect(midbottom=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 10))
         surface.blit(instructions, instructions_rect)
     
     def _draw_minimap(self, surface: pygame.Surface, player, enemies: list = None):

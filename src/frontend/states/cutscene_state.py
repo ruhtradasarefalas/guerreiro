@@ -43,7 +43,7 @@ class CutsceneState:
         self.total_time = 0
         
         # Partículas
-        from src.systems.particle_system import ParticleSystem
+        from src.frontend.systems.particle_system import ParticleSystem
         self.particle_system = ParticleSystem(1000)
         
         # Fade in/out
@@ -53,7 +53,7 @@ class CutsceneState:
     
     def handle_input(self, events):
         """Processa entrada do usuário"""
-        from src.states.state_manager import GameState
+        from src.frontend.states.state_manager import GameState
         
         for event in events:
             if event.type == pygame.KEYDOWN:
@@ -77,7 +77,7 @@ class CutsceneState:
             self.current_scene_idx += 1
             if self.current_scene_idx >= len(self.scenes):
                 # Cutscene completa
-                from src.states.state_manager import GameState
+                from src.frontend.states.state_manager import GameState
                 if self.on_state_change:
                     self.on_state_change(GameState.GAMEPLAY)
         

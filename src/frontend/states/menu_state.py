@@ -35,12 +35,12 @@ class MenuState:
         self.glow_direction = 1
         
         # Partículas de fogo
-        from src.systems.particle_system import ParticleSystem
+        from src.frontend.systems.particle_system import ParticleSystem
         self.particle_system = ParticleSystem(500)
     
     def handle_input(self, events):
         """Processa entrada do usuário"""
-        from src.states.state_manager import GameState
+        from src.frontend.states.state_manager import GameState
         
         for event in events:
             if event.type == pygame.KEYDOWN:
@@ -103,18 +103,20 @@ class MenuState:
         # Fundo
         surface.fill(COLOR_BLACK)
         
-        # Gradiente de fundo (simulado com retângulos)
-        for i in range(SCREEN_HEIGHT):
-            alpha = int(50 * (1 - i / SCREEN_HEIGHT))
-            color = tuple(min(255, c + alpha) for c in COLOR_BLACK)
+        # Desenhar sprite de fundo
+        bg_sprite = self.assets.get_image('menu_background')
+        surface.blit(bg_sprite, (0, 0))
         
         # Desenhar partículas de fogo
         self.particle_system.draw(surface)
         
-        # Título
+        # Título com efeito de sombra
         title_font = self.assets.get_font('title')
+        shadow_text = title_font.render("KINGDOM OF SHADOWS", True, COLOR_BLACK)
         title_text = title_font.render("KINGDOM OF SHADOWS", True, COLOR_RED)
+        
         title_rect = title_text.get_rect(center=(SCREEN_WIDTH // 2, 100))
+        surface.blit(shadow_text, (title_rect.x + 4, title_rect.y + 4))
         surface.blit(title_text, title_rect)
         
         # Subtítulo
@@ -131,12 +133,9 @@ class MenuState:
             # Cor diferente para opção selecionada
             if option == self.selected_option:
                 color = COLOR_RED
-                # Brilho ao redor
-                glow_surface = pygame.Surface((250, 60), pygame.SRCALPHA)
-                glow_alpha = int(50 * self.glow_intensity)
-                pygame.draw.rect(glow_surface, (*COLOR_DARK_RED, glow_alpha), (0, 0, 250, 60))
-                glow_rect = glow_surface.get_rect(center=(SCREEN_WIDTH // 2, menu_y + i * 70))
-                surface.blit(glow_surface, glow_rect)
+                # Desenhar cursor personalizado
+                cursor = self.assets.get_image('menu_cursor')
+                surface.blit(cursor, (SCREEN_WIDTH // 2 - 200, menu_y + i * 70 - 15))
             else:
                 color = COLOR_WHITE
             

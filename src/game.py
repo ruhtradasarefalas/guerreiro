@@ -4,7 +4,10 @@ Motor Principal do Jogo
 
 import pygame
 import sys
-from typing import Optional
+import os
+# Ensure the project root (containing config.py) is on the Python path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__FILE__), '..')))
+from config import SCREEN_WIDTH, SCREEN_HEIGHT, FPS, WINDOW_TITLE, MASTER_VOLUME, MUSIC_VOLUME
 
 
 class Game:
@@ -13,33 +16,27 @@ class Game:
         pygame.init()
         pygame.mixer.init()
         
-        # Importar configurações
-        from config import (
-            SCREEN_WIDTH, SCREEN_HEIGHT, FPS, WINDOW_TITLE,
-            MASTER_VOLUME, MUSIC_VOLUME
-        )
-        
         # Setup de display
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         pygame.display.set_caption(WINDOW_TITLE)
-        self.clock = pygame.time.Clock()
         self.fps = FPS
+        self.clock = pygame.time.Clock()
+        from src.frontend.systems.renderer import Renderer
+        self.renderer = Renderer(self.screen, target_fps=self.fps)
         self.running = True
-        
-        # Asset manager
-        from src.asset_manager import AssetManager
+        from src.frontend.asset_manager import AssetManager
         self.assets = AssetManager()
         
         # State manager
-        from src.states.state_manager import StateManager, GameState
+        from src.frontend.states.state_manager import StateManager, GameState
         self.state_manager = StateManager()
         
         # Estados
-        from src.states.menu_state import MenuState
-        from src.states.character_creation_state import CharacterCreationState
-        from src.states.cutscene_state import CutsceneState
-        from src.states.game_state import GameplayState
-        from src.states.settings_state import SettingsState
+        from src.frontend.states.menu_state import MenuState
+        from src.frontend.states.character_creation_state import CharacterCreationState
+        from src.frontend.states.cutscene_state import CutsceneState
+        from src.frontend.states.game_state import GameplayState
+        from src.frontend.states.settings_state import SettingsState
         
         # Criar instâncias dos estados
         self.menu_state = MenuState(self.assets, self.state_manager, self._change_state)
@@ -57,7 +54,7 @@ class Game:
     
     def _get_current_state_object(self):
         """Retorna o objeto do estado atual"""
-        from src.states.state_manager import GameState
+        from src.frontend.states.state_manager import GameState
         
         current = self.state_manager.get_current_state()
         

@@ -16,15 +16,17 @@ class SettingsState:
             'difficulty': ['Easy', 'Normal', 'Hard', 'Nightmare'],
             'volume': 70,
             'show_subtitles': True,
+            'language': ['Português', 'English'],
         }
         
         self.selected_option = 0
-        self.options = ['Difficulty', 'Volume', 'Subtitles']
+        self.options = ['Difficulty', 'Volume', 'Subtitles', 'Language']
         self.current_difficulty = 1  # Normal
+        self.current_language = 0  # Português
     
     def handle_input(self, events):
         """Processa entrada do usuário"""
-        from src.states.state_manager import GameState
+        from src.frontend.states.state_manager import GameState
         
         for event in events:
             if event.type == pygame.KEYDOWN:
@@ -39,12 +41,16 @@ class SettingsState:
                         self.current_difficulty = (self.current_difficulty - 1) % len(self.settings['difficulty'])
                     elif self.selected_option == 1:  # Volume
                         self.settings['volume'] = max(0, self.settings['volume'] - 10)
+                    elif self.selected_option == 3:  # Language
+                        self.current_language = (self.current_language - 1) % len(self.settings['language'])
                 
                 elif event.key == pygame.K_RIGHT:
                     if self.selected_option == 0:  # Difficulty
                         self.current_difficulty = (self.current_difficulty + 1) % len(self.settings['difficulty'])
                     elif self.selected_option == 1:  # Volume
                         self.settings['volume'] = min(100, self.settings['volume'] + 10)
+                    elif self.selected_option == 3:  # Language
+                        self.current_language = (self.current_language + 1) % len(self.settings['language'])
                 
                 elif event.key == pygame.K_SPACE:
                     if self.selected_option == 2:  # Subtitles
@@ -93,8 +99,11 @@ class SettingsState:
             elif i == 1:  # Volume
                 value_text = f"{self.settings['volume']}%"
                 value_color = COLOR_GOLD
-            else:  # Subtitles
+            elif i == 2:  # Subtitles
                 value_text = "ON" if self.settings['show_subtitles'] else "OFF"
+                value_color = COLOR_GOLD
+            elif i == 3:  # Language
+                value_text = self.settings['language'][self.current_language]
                 value_color = COLOR_GOLD
             
             value_surface = self.assets.create_text_surface(value_text, 'large', value_color)

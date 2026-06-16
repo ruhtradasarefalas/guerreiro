@@ -31,12 +31,11 @@ class Particle:
     def draw(self, surface: pygame.Surface):
         """Desenha a partícula"""
         alpha = int(255 * (self.lifetime / self.max_lifetime))
-        fade_color = (*self.color[:3], alpha) if len(self.color) > 3 else self.color
-        
-        # Criar superfície transparente
+        rgba_color = (self.color[0], self.color[1], self.color[2], alpha)
         particle_surf = pygame.Surface((self.size * 2, self.size * 2), pygame.SRCALPHA)
-        pygame.draw.circle(particle_surf, (*self.color, alpha), 
-                          (self.size, self.size), self.size)
+        particle_surf.set_alpha(alpha)
+        pygame.draw.circle(particle_surf, self.color, (self.size, self.size), self.size)
+
         
         surface.blit(particle_surf, (int(self.x - self.size), int(self.y - self.size)))
     

@@ -12,10 +12,36 @@ class AssetManager:
         self.fonts: Dict[str, pygame.font.Font] = {}
         self.sounds: Dict[str, pygame.mixer.Sound] = {}
         self.music: Dict[str, str] = {}
-        
+        # Load custom UI images (generated assets)
+        self._load_custom_images()
         self._load_fonts()
         self._create_placeholder_sprites()
+        
+        
     
+    def _load_custom_images(self):
+        """Load generated images placed in src/frontend/assets"""
+        import os
+        asset_dir = os.path.join(os.path.dirname(__file__), "assets")
+        # Ensure the assets directory exists
+        if not os.path.isdir(asset_dir):
+            return
+        # Mapping of keys to filenames
+        mapping = {
+            "castle_bg": "castle_background.png",
+            "realm_banner": "realm_banner.png",
+            "knight_sprite": "knight_sprite.png",
+            "menu_background": "menu_background.png",
+            "menu_cursor": "menu_cursor.png"
+        }
+        for key, filename in mapping.items():
+            path = os.path.join(asset_dir, filename)
+            if os.path.isfile(path):
+                try:
+                    self.sprites[key] = pygame.image.load(path).convert_alpha()
+                except Exception as e:
+                    print(f"Failed to load {path}: {e}")
+
     def _load_fonts(self):
         """Carrega fontes do sistema"""
         try:
@@ -36,7 +62,7 @@ class AssetManager:
         """Cria sprites placeholder para demonstração"""
         from config import (
             COLOR_DARK_RED, COLOR_RED, COLOR_GREY, COLOR_SILVER,
-            COLOR_BLACK, COLOR_WHITE, COLOR_GOLD
+            COLOR_BLACK, COLOR_WHITE, COLOR_GOLD, SCREEN_WIDTH, SCREEN_HEIGHT
         )
         
         # Knight placeholder
@@ -52,17 +78,54 @@ class AssetManager:
         pygame.draw.polygon(dragon_surf, COLOR_DARK_RED, [(48, 32), (60, 20), (60, 44)])  # Head
         self.sprites['dragon'] = dragon_surf
         
+        # Procedural castle background
+        castle_bg = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+        castle_bg.fill(COLOR_BLACK)
+        # Simple castle towers
+        tower_color = (100, 100, 120)
+        for i in range(3):
+            x = 200 + i * 300
+            pygame.draw.rect(castle_bg, tower_color, (x, SCREEN_HEIGHT - 300, 100, 300))
+            # battlements
+            for b in range(5):
+                pygame.draw.rect(castle_bg, tower_color, (x + b * 20, SCREEN_HEIGHT - 320, 15, 20))
+        self.sprites['castle_bg'] = castle_bg
+        
+        # Realm banner
+        banner = pygame.Surface((400, 100), pygame.SRCALPHA)
+        banner.fill((30, 30, 60))
+        pygame.draw.rect(banner, (200, 180, 50), banner.get_rect(), 4)
+        self.sprites['realm_banner'] = banner
+        
+        # Knight sprite (reuse existing placeholder but larger)
+        knight_large = pygame.transform.scale(self.sprites.get('knight', pygame.Surface((32, 64))), (64, 128))
+        self.sprites['knight_sprite'] = knight_large
+        
         # Fire particle
         fire_surf = pygame.Surface((16, 16), pygame.SRCALPHA)
         pygame.draw.circle(fire_surf, COLOR_RED, (8, 8), 6)
         pygame.draw.circle(fire_surf, COLOR_GOLD, (8, 8), 3)
         self.sprites['fire_particle'] = fire_surf
         
-        # UI elements
-        button_surf = pygame.Surface((200, 50))
-        button_surf.fill(COLOR_DARK_RED)
-        pygame.draw.rect(button_surf, COLOR_RED, button_surf.get_rect(), 2)
-        self.sprites['button'] = button_surf
+        # Procedural menu background (fallback)
+        if 'menu_background' not in self.sprites:
+            bg = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+            # simple dark gradient
+            for y in range(SCREEN_HEIGHT):
+                alpha = int(150 * (1 - y / SCREEN_HEIGHT))
+                color = (10, 10, 30, alpha)
+                pygame.draw.line(bg, color, (0, y), (SCREEN_WIDTH, y))
+            self.sprites['menu_background'] = bg
+
+        # Procedural menu cursor (simple sword shape)
+        if 'menu_cursor' not in self.sprites:
+            cursor = pygame.Surface((32, 32), pygame.SRCALPHA)
+            # sword body
+            pygame.draw.rect(cursor, COLOR_DARK_RED, (14, 4, 4, 20))
+            # tip
+            pygame.draw.polygon(cursor, COLOR_RED, [(12, 4), (20, 4), (16, 0)])
+            self.sprites['menu_cursor'] = cursor
+
         
         # Health bar background
         hp_bg = pygame.Surface((200, 20))
@@ -81,7 +144,7 @@ class AssetManager:
     
     def _create_armor_sprites(self):
         """Cria sprites de armaduras"""
-        from config import COLOR_SILVER, COLOR_DARK_RED, COLOR_GREY, COLOR_GOLD
+        from config import COLOR_SILVER, COLOR_DARK_RED, COLOR_GREY, COLOR_GOLD, COLOR_RED
         
         # Helmets
         helmet_types = ['helmet_basic', 'helmet_horned', 'helmet_crowned']
@@ -150,7 +213,7 @@ class AssetManager:
     
     def _create_ui_sprites(self):
         """Cria elementos de UI"""
-        from config import COLOR_RED, COLOR_DARK_RED, COLOR_WHITE, COLOR_GREY
+        from config import COLOR_RED, COLOR_DARK_RED, COLOR_WHITE, COLOR_GREY, COLOR_GOLD
         
         # Mana bar
         mana_fill = pygame.Surface((200, 20))
@@ -165,6 +228,10 @@ class AssetManager:
     def get_sprite(self, name: str) -> Optional[pygame.Surface]:
         """Retorna um sprite pelo nome"""
         return self.sprites.get(name)
+
+    def get_image(self, name: str) -> Optional[pygame.Surface]:
+        """Alias for get_sprite for compatibility"""
+        return self.get_sprite(name)
     
     def get_font(self, size: str = 'medium') -> pygame.font.Font:
         """Retorna uma fonte"""

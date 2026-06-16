@@ -1,8 +1,8 @@
 # Configurações Gerais do Jogo
 
 # Resolução e Display
-SCREEN_WIDTH = 1280
-SCREEN_HEIGHT = 720
+SCREEN_WIDTH = 1920
+SCREEN_HEIGHT = 1080
 FPS = 60
 WINDOW_TITLE = "Kingdom of Shadows - Medieval Dark Fantasy Adventure"
 
@@ -49,3 +49,4 @@ SFX_VOLUME = 0.6
 # Desenvolvimento
 DEBUG_MODE = False
 SHOW_HITBOXES = False
+MOUSE_CONTROL = True

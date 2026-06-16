@@ -15,12 +15,12 @@ class GameplayState:
         self.on_state_change = on_state_change
         
         # Importar sistemas necessários
-        from src.systems.entity_system import Player, Enemy
-        from src.systems.ui_system import GameUI, PauseMenu
-        from src.systems.particle_system import ParticleSystem
-        from src.systems.npc_system import NPCManager
-        from src.systems.combat_system import CombatSystem
-        from src.systems.quest_system import QuestManager
+        from src.backend.systems.entity_system import Player, Enemy
+        from src.frontend.systems.ui_system import GameUI, PauseMenu
+        from src.frontend.systems.particle_system import ParticleSystem
+        from src.backend.systems.npc_system import NPCManager
+        from src.backend.systems.combat_system import CombatSystem
+        from src.backend.systems.quest_system import QuestManager
         
         # Inicializar jogador
         self.player = Player(1000, 300, assets)
@@ -71,7 +71,7 @@ class GameplayState:
     
     def _spawn_enemies(self):
         """Cria inimigos no mapa"""
-        from src.systems.entity_system import Enemy
+        from src.backend.systems.entity_system import Enemy
         
         self.enemies = [
             Enemy(600, 300, 'dragon', self.assets),
@@ -82,7 +82,7 @@ class GameplayState:
     
     def handle_input(self, events):
         """Processa entrada do usuário"""
-        from src.states.state_manager import GameState
+        from src.frontend.states.state_manager import GameState
         
         if self.is_paused:
             result = self.pause_menu.handle_input(events)
@@ -138,7 +138,7 @@ class GameplayState:
         # Spawnar novos inimigos ocasionalmente
         if random.random() < 0.001:
             x = random.choice([100, self.map_width - 100])
-            from src.systems.entity_system import Enemy
+            from src.backend.systems.entity_system import Enemy
             self.enemies.append(Enemy(x, 300, 'dragon', self.assets))
     
     def _update_camera(self):

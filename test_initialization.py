@@ -24,8 +24,8 @@ def test_imports():
         return False
     
     try:
-        print("\n✓ Testando src.asset_manager...")
-        from src.asset_manager import AssetManager
+        print("\n✓ Testando src.frontend.asset_manager...")
+        from src.frontend.asset_manager import AssetManager
         print("  - AssetManager importado com sucesso")
     except Exception as e:
         print("✗ ERRO em asset_manager:", e)
@@ -33,8 +33,8 @@ def test_imports():
         return False
     
     try:
-        print("\n✓ Testando src.states.state_manager...")
-        from src.states.state_manager import StateManager, GameState
+        print("\n✓ Testando src.frontend.states.state_manager...")
+        from src.frontend.states.state_manager import StateManager, GameState
         print("  - StateManager importado com sucesso")
         print("  - Estados disponíveis:", [s.name for s in GameState])
     except Exception as e:
@@ -43,13 +43,13 @@ def test_imports():
         return False
     
     try:
-        print("\n✓ Testando src.systems...")
-        from src.systems.particle_system import ParticleSystem
-        from src.systems.entity_system import Player, Enemy
-        from src.systems.ui_system import GameUI
-        from src.systems.npc_system import NPC
-        from src.systems.combat_system import CombatSystem
-        from src.systems.quest_system import QuestManager
+        print("\n✓ Testando src.frontend.systems e src.backend.systems...")
+        from src.frontend.systems.particle_system import ParticleSystem
+        from src.backend.systems.entity_system import Player, Enemy
+        from src.frontend.systems.ui_system import GameUI
+        from src.backend.systems.npc_system import NPC
+        from src.backend.systems.combat_system import CombatSystem
+        from src.backend.systems.quest_system import QuestManager
         print("  - Todos os sistemas importados com sucesso")
     except Exception as e:
         print("✗ ERRO em sistemas:", e)
@@ -57,12 +57,12 @@ def test_imports():
         return False
     
     try:
-        print("\n✓ Testando src.states...")
-        from src.states.menu_state import MenuState
-        from src.states.character_creation_state import CharacterCreationState
-        from src.states.cutscene_state import CutsceneState
-        from src.states.game_state import GameplayState
-        from src.states.settings_state import SettingsState
+        print("\n✓ Testando src.frontend.states...")
+        from src.frontend.states.menu_state import MenuState
+        from src.frontend.states.character_creation_state import CharacterCreationState
+        from src.frontend.states.cutscene_state import CutsceneState
+        from src.frontend.states.game_state import GameplayState
+        from src.frontend.states.settings_state import SettingsState
         print("  - Todos os estados importados com sucesso")
     except Exception as e:
         print("✗ ERRO em states:", e)
@@ -82,7 +82,7 @@ def test_asset_manager():
         import pygame
         pygame.init()
         
-        from src.asset_manager import AssetManager
+        from src.frontend.asset_manager import AssetManager
         
         print("✓ Criando AssetManager...")
         assets = AssetManager()
